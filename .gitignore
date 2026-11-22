@@ -1,0 +1,12 @@
+.DS_Store
+Thumbs.db
+desktop.ini
+
+.idea/
+.vscode/
+
+/WhackAMole.Build/*
+!/ArcherDefense.Build/README.md
+
+/WhackAMole.Keystore/*
+!/ArcherDefense.Keystore/README.md
