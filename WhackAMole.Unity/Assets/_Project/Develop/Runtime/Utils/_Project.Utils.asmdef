@@ -1,6 +1,5 @@
 {
     "name": "_Project.Utils",
-    "rootNamespace": "_Project.Develop.Runtime.Utils",
     "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],
