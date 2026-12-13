@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Linq;
 using _Project.Develop.Runtime.Gameplay.Features.Health;
@@ -14,6 +15,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Map
         private readonly List<Mole> _map = new();
 
         private float _timer;
+        private int[] _shuffleIndices;
 
         private readonly PlayerHealthService _playerHealthService;
         
@@ -43,13 +45,13 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Map
         public void Load()
         {
             _map.Clear();
-
+            
             for (var i = 0; i < Config.MapSize * Config.MapSize; i++)
             {
                 var position = new Vector3()
                 {
                     x = (1 + Config.Spacing) * (i % Config.MapSize),
-                    y = (1 + Config.Spacing) * (i / Config.MapSize),
+                    y = -(1 + Config.Spacing) * (i / Config.MapSize),
                     z = 0,
                 };
                 
@@ -58,24 +60,24 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Map
                 _map.Add(mole);
             }
 
+            _shuffleIndices = Enumerable.Range(0, _map.Count).ToArray();
+            
             UpdateMap();
         }
-
-        public void Toggle(int number)
+        
+        public Mole Get(int index)
         {
-            //_map[number] = !_map[number];
-        }
-
-        public bool GetCell(int cellNumber)
-        {
-            return _map[cellNumber];
+            if (index < 0 || index >= _map.Count)
+                return null;
+            
+            return _map[index];
         }
 
         public void Tick()
         {
             _timer += Time.deltaTime;
             
-            if (_timer < 2)
+            if (_timer < Config.SpawnRate)
                 return;
             
             UpdateMap();
@@ -83,22 +85,23 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Map
             _timer = 0;
         }
 
+        
         private void UpdateMap()
         {
             var moleCount = Math.Min(Config.MoleCount, _map.Count);
             var shuffleBound = _map.Count;
-
+            
             for (var i = 0; i < moleCount; i++)
             {
                 var containsMole = Random.Range(0, shuffleBound);
                 
                 shuffleBound--;
-                (_map[containsMole], _map[shuffleBound]) = (_map[shuffleBound], _map[containsMole]);
+                (_shuffleIndices[containsMole], _shuffleIndices[shuffleBound]) = (_shuffleIndices[shuffleBound], _shuffleIndices[containsMole]);
             }
 
             for (var i = 0; i < _map.Count; i++)
             {
-                _map[i].SetActive(i >= shuffleBound);
+                _map[_shuffleIndices[i]].SetActive(i >= shuffleBound);
             }
         }
     }

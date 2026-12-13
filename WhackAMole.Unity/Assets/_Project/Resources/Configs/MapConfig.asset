@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93f9c7d8233c4649b2b213aa46ad0c57, type: 3}
   m_Name: MapConfig
   m_EditorClassIdentifier: _Project.Runtime::_Project.Develop.Runtime.Gameplay.Features.Map.MapConfig
-  <Spacing>k__BackingField: 0
-  <MapSize>k__BackingField: 0
-  <MolePrefab>k__BackingField: {fileID: 0}
+  <Spacing>k__BackingField: 1
+  <MapSize>k__BackingField: 3
+  <MoleCount>k__BackingField: 3
+  <SpawnRate>k__BackingField: 5
+  <MolePrefab>k__BackingField: {fileID: 8204780512897036643, guid: d157e6e88468688439d984ad5b659cb5, type: 3}

@@ -17,10 +17,12 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Hit
         
         public void Hit(int cellNumber)
         {
-            if (_map.GetCell(cellNumber))
+            var mole = _map.Get(cellNumber);
+
+            if (mole != null && mole.IsActive)
             {
                 _wallet.Add(CurrencyId.Gold, 1);
-                _map.Toggle(cellNumber);
+                mole.SetActive(false);
             }
         }
     }
