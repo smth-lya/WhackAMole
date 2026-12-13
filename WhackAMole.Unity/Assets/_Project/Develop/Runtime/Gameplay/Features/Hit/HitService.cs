@@ -20,7 +20,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Hit
             if (_map.GetCell(cellNumber))
             {
                 _wallet.Add(CurrencyId.Gold, 1);
-                _map.ToggleCell(cellNumber);
+                _map.Toggle(cellNumber);
             }
         }
     }

@@ -7,6 +7,8 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Map
     {
         [field: SerializeField] public float Spacing { get; private set; }
         [field: SerializeField] public int MapSize { get; private set; }
-        [field: SerializeField] public GameObject MolePrefab { get; private set; }
+        [field: SerializeField] public int MoleCount { get; private set; }
+        [field: SerializeField] public Mole MolePrefab { get; private set; }
+        
     }
 }

@@ -2,7 +2,6 @@ using _Project.Develop.Runtime.Gameplay.Features.Health;
 using _Project.Develop.Runtime.Gameplay.Features.Hit;
 using _Project.Develop.Runtime.Gameplay.Features.Map;
 using _Project.Develop.Runtime.Meta.Features.Economy;
-using UnityEngine;
 using VContainer;
 using VContainer.Unity;
 

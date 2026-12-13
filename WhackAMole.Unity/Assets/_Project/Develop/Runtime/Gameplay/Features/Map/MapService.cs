@@ -1,14 +1,17 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using _Project.Develop.Runtime.Gameplay.Features.Health;
 using _Project.Develop.Runtime.Infrastructure.ConfigsService;
 using UnityEngine;
 using VContainer.Unity;
+using Random = UnityEngine.Random;
 
 namespace _Project.Develop.Runtime.Gameplay.Features.Map
 {
     public sealed class MapService : ITickable
     {
-        private readonly List<bool> _map = new();
+        private readonly List<Mole> _map = new();
 
         private float _timer;
 
@@ -40,9 +43,8 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Map
         public void Load()
         {
             _map.Clear();
-            _map.AddRange(new bool[Config.MapSize * Config.MapSize]);
 
-            for (var i = 0; i < _map.Count; i++)
+            for (var i = 0; i < Config.MapSize * Config.MapSize; i++)
             {
                 var position = new Vector3()
                 {
@@ -52,17 +54,16 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Map
                 };
                 
                 var mole = _moleFactory.Create(position, Quaternion.identity);
+                
+                _map.Add(mole);
             }
-        }
-        
-        public IReadOnlyList<bool> Get()
-        {
-            return _map;
+
+            UpdateMap();
         }
 
-        public void ToggleCell(int cellNumber)
+        public void Toggle(int number)
         {
-            _map[cellNumber] = !_map[cellNumber];
+            //_map[number] = !_map[number];
         }
 
         public bool GetCell(int cellNumber)
@@ -74,26 +75,30 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Map
         {
             _timer += Time.deltaTime;
             
-            if (_timer < 5)
+            if (_timer < 2)
                 return;
             
-            RandomizeMolesState();
+            UpdateMap();
             
             _timer = 0;
         }
 
-        private void RandomizeMolesState()
+        private void UpdateMap()
         {
-            for (int i = 0; i < _map.Count; i++)
+            var moleCount = Math.Min(Config.MoleCount, _map.Count);
+            var shuffleBound = _map.Count;
+
+            for (var i = 0; i < moleCount; i++)
             {
-                var newState = Random.value > 0.5f;
+                var containsMole = Random.Range(0, shuffleBound);
+                
+                shuffleBound--;
+                (_map[containsMole], _map[shuffleBound]) = (_map[shuffleBound], _map[containsMole]);
+            }
 
-                if (_map[i] && !newState)
-                {
-                    _playerHealthService.TakeDamage(1);
-                }
-
-                _map[i] = newState;
+            for (var i = 0; i < _map.Count; i++)
+            {
+                _map[i].SetActive(i >= shuffleBound);
             }
         }
     }

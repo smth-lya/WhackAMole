@@ -25,6 +25,6 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Map
             }
         }
         
-        public GameObject Create(Vector3 position, Quaternion rotation) => Object.Instantiate(MapConfig.MolePrefab, position, rotation);
+        public Mole Create(Vector3 position, Quaternion rotation) => Object.Instantiate(MapConfig.MolePrefab, position, rotation);
     }
 }
