@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using _Project.Develop.Runtime.App.Navigation;
+using _Project.Develop.Runtime.Gameplay.Features.Map;
 using _Project.Develop.Runtime.Infrastructure.ApplicationStatus;
 using _Project.Develop.Runtime.Infrastructure.ConfigsService;
 using _Project.Develop.Runtime.Infrastructure.ConfigsService.ConfigLoader;
@@ -20,7 +21,7 @@ namespace _Project.Develop.Runtime.App.Root
             InstallNavigation(builder);
             InstallConfigs(builder);
             InstallMeta(builder);
-            InstallApplicationStatus(builder);
+            //InstallApplicationStatus(builder);
         }
 
         private void InstallSceneLoading(IContainerBuilder builder)
@@ -56,6 +57,7 @@ namespace _Project.Develop.Runtime.App.Root
                 .WithParameter<IReadOnlyDictionary<Type, string>>(new Dictionary<Type, string>
                 {
                     [typeof(GameNavigationConfig)] = "Configs/GameNavigationConfig",
+                    [typeof(MapConfig)] = "Configs/MapConfig",
                 });
         }
     }
