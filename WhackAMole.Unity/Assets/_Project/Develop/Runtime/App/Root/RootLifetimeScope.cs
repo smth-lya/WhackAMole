@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using _Project.Develop.Runtime.App.Navigation;
-using _Project.Develop.Runtime.Gameplay.Features.Hit;
-using _Project.Develop.Runtime.Gameplay.Features.Map;
 using _Project.Develop.Runtime.Infrastructure.ApplicationStatus;
 using _Project.Develop.Runtime.Infrastructure.ConfigsService;
 using _Project.Develop.Runtime.Infrastructure.ConfigsService.ConfigLoader;

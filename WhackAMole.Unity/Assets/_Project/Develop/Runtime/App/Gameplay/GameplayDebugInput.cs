@@ -1,7 +1,6 @@
 using _Project.Develop.Runtime.App.Navigation;
 using _Project.Develop.Runtime.Gameplay.Features.Hit;
 using _Project.Develop.Runtime.Meta.Features.Progress;
-using UnityEngine;
 using UnityEngine.InputSystem;
 using VContainer.Unity;
 
@@ -10,76 +9,71 @@ namespace _Project.Develop.Runtime.App.Gameplay
     public class GameplayDebugInput : ITickable
     {
         private readonly GameNavigation _gameNavigation;
-        private readonly PlayerProgressService _playerProgress;
+        private readonly GameplayProgressService _progress;
         private readonly HitService _hitService;
-        
-        public GameplayDebugInput(GameNavigation gameNavigation, PlayerProgressService playerProgress, HitService hitService)
+        private bool _isLoading;
+
+        public GameplayDebugInput(GameNavigation gameNavigation, GameplayProgressService progress, HitService hitService)
         {
-            _gameNavigation = gameNavigation;   
-            _playerProgress = playerProgress;
+            _gameNavigation = gameNavigation;
+            _progress = progress;
             _hitService = hitService;
         }
-        
+
         public void Tick()
         {
             var keyboard = Keyboard.current;
-            
-            if (keyboard == null)
-                return;
-            
-            if (keyboard.spaceKey.wasPressedThisFrame)
-                _gameNavigation.OpenMainMenu();
-                
-            if (keyboard.wKey.wasPressedThisFrame)
-                CompleteLevel();
-            
-            var key = PressedKeyButton(keyboard);
 
-            if (key is { } value) 
+            if (keyboard == null || _isLoading)
+                return;
+
+            if (!_progress.IsFinished)
             {
-                _hitService.Hit(value - 1);
+                HandleHit(keyboard);
+                return;
+            }
+
+            if (_progress.IsWon)
+            {
+                HandleVictory(keyboard);
+                return;
+            }
+
+            HandleDefeat(keyboard);
+        }
+
+        private void HandleHit(Keyboard keyboard)
+        {
+            for (var i = 0; i < 9; i++)
+            {
+                if (keyboard[Key.Digit1 + i].wasPressedThisFrame)
+                    _hitService.Hit(i);
             }
         }
 
-        private void CompleteLevel()
+        private void HandleVictory(Keyboard keyboard)
         {
-            _playerProgress.CompleteLevel(_playerProgress.CurrentLevel);
-            
-            Debug.Log($"Победа: текущий уровень {_playerProgress.CurrentLevel}");
-            
-            _gameNavigation.OpenMainMenu();
+            if (keyboard.spaceKey.wasPressedThisFrame)
+                OpenMainMenu();
         }
-        
-        int? PressedKeyButton(Keyboard keyboard)
+
+        private void HandleDefeat(Keyboard keyboard)
         {
-            if (keyboard.digit1Key.wasPressedThisFrame)
-                return 1;
-         
-            if (keyboard.digit2Key.wasPressedThisFrame)
-                return 2;
-            
-            if (keyboard.digit3Key.wasPressedThisFrame)
-                return 3;
-         
-            if (keyboard.digit4Key.wasPressedThisFrame)
-                return 4;
-            
-            if (keyboard.digit5Key.wasPressedThisFrame)
-                return 5;
-         
-            if (keyboard.digit6Key.wasPressedThisFrame)
-                return 6;
-            
-            if (keyboard.digit7Key.wasPressedThisFrame)
-                return 7;
-         
-            if (keyboard.digit8Key.wasPressedThisFrame)
-                return 8;
-            
-            if (keyboard.digit9Key.wasPressedThisFrame)
-                return 9;
-            
-            return null;
+            if (keyboard.spaceKey.wasPressedThisFrame)
+            {
+                _isLoading = true;
+                _gameNavigation.OpenGameplay(new GameplayArgs { Level = _progress.CurrentLevel });
+            }
+            else if (keyboard.escapeKey.wasPressedThisFrame)
+            {
+                OpenMainMenu();
+            }
+        }
+
+        private void OpenMainMenu()
+        {
+            _isLoading = true;
+            _gameNavigation.OpenMainMenu();
         }
     }
 }

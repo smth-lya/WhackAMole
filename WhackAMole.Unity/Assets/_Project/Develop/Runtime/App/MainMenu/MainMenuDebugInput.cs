@@ -1,6 +1,5 @@
 using _Project.Develop.Runtime.App.Gameplay;
 using _Project.Develop.Runtime.App.Navigation;
-using _Project.Develop.Runtime.Meta.Features.Economy;
 using _Project.Develop.Runtime.Meta.Features.Progress;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -10,76 +9,41 @@ namespace _Project.Develop.Runtime.App.MainMenu
 {
     public class MainMenuDebugInput : ITickable
     {
-        private const int DebugIncome = 100;
-        private const int DebugPrice = 50;
-        
+        private const int LevelKeyCount = 9;
+
         private readonly GameNavigation _gameNavigation;
-        private readonly WalletService _wallet;
-        private readonly PlayerProgressService _playerProgressService;
-        
-        public MainMenuDebugInput(GameNavigation gameNavigation, WalletService wallet, PlayerProgressService playerProgressService)
+        private readonly PlayerProgressService _playerProgress;
+        private bool _isLoading;
+
+        public MainMenuDebugInput(GameNavigation gameNavigation, PlayerProgressService playerProgress)
         {
-            _gameNavigation = gameNavigation;   
-            _wallet = wallet;
-            _playerProgressService = playerProgressService;
+            _gameNavigation = gameNavigation;
+            _playerProgress = playerProgress;
         }
-        
+
         public void Tick()
         {
             var keyboard = Keyboard.current;
-            
-            if (keyboard == null)
+
+            if (keyboard == null || _isLoading)
                 return;
-            
-            var levelNumber = SelectLevel(keyboard);
 
-            if (levelNumber is { } value)
+            for (var level = 1; level <= LevelKeyCount && level <= _playerProgress.LevelCount; level++)
             {
-                var isLevelOpen = value <= _playerProgressService.CurrentLevel;
+                var key = Key.Digit1 + (level - 1);
+                if (!keyboard[key].wasPressedThisFrame)
+                    continue;
 
-                if (!isLevelOpen)
+                if (!_playerProgress.IsLevelOpen(level))
                 {
-                    Debug.Log($"Уровень {levelNumber} еще не открыт");
+                    Debug.Log($"Уровень {level} еще не открыт");
                     return;
                 }
-                
-                _gameNavigation.OpenGameplay(new GameplayArgs
-                {
-                    Level = value,
-                });
-            }
-        }
 
-        private static int? SelectLevel(Keyboard keyboard)
-        {
-            if (keyboard.digit1Key.wasPressedThisFrame)
-                return 1;
-         
-            if (keyboard.digit2Key.wasPressedThisFrame)
-                return 2;
-            
-            if (keyboard.digit3Key.wasPressedThisFrame)
-                return 3;
-         
-            if (keyboard.digit4Key.wasPressedThisFrame)
-                return 4;
-            
-            if (keyboard.digit5Key.wasPressedThisFrame)
-                return 5;
-         
-            if (keyboard.digit6Key.wasPressedThisFrame)
-                return 6;
-            
-            if (keyboard.digit7Key.wasPressedThisFrame)
-                return 7;
-         
-            if (keyboard.digit8Key.wasPressedThisFrame)
-                return 8;
-            
-            if (keyboard.digit9Key.wasPressedThisFrame)
-                return 9;
-            
-            return null;
+                _isLoading = true;
+                _gameNavigation.OpenGameplay(new GameplayArgs { Level = level });
+                return;
+            }
         }
     }
 }

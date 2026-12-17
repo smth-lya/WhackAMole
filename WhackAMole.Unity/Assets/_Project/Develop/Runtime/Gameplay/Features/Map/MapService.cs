@@ -1,8 +1,5 @@
 using System;
-using System.Buffers;
 using System.Collections.Generic;
-using System.Linq;
-using _Project.Develop.Runtime.Gameplay.Features.Health;
 using _Project.Develop.Runtime.Infrastructure.ConfigsService;
 using _Project.Develop.Runtime.Meta.Features.Progress;
 using UnityEngine;
@@ -14,112 +11,113 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Map
     public sealed class MapService : ITickable, IDisposable
     {
         private readonly List<Mole> _map = new();
+        private readonly List<Mole> _freeCells = new();
 
         private readonly ConfigsProviderService _configsProvider;
+        private readonly LevelConfig _level;
         private readonly MoleFactory _moleFactory;
-        
+
         private GameplayProgressConfig _config;
-        
         private float _timer;
-        private int[] _shuffleIndices;
-        
-        public event Action<int> MolesEscaped;
-        
-        public MapService(MoleFactory moleFactory, ConfigsProviderService configsProvider)
+        private bool _isRunning;
+
+        public event Action MoleEscaped;
+
+        public MapService(MoleFactory moleFactory, ConfigsProviderService configsProvider, LevelConfig level)
         {
             _moleFactory = moleFactory;
             _configsProvider = configsProvider;
+            _level = level;
         }
-        
+
         private GameplayProgressConfig Config
         {
             get
             {
                 if (_config == null)
                     _config = _configsProvider.GetConfig<GameplayProgressConfig>();
-                
+
                 return _config;
             }
         }
-        
+
         public void Load()
         {
-            _map.Clear();
-            
-            for (var i = 0; i < Config.MapSize * Config.MapSize; i++)
+            var size = Config.MapSize;
+            var step = 1 + Config.MapSpacing;
+
+            for (var i = 0; i < size * size; i++)
             {
-                var position = new Vector3()
+                var position = new Vector3
                 {
-                    x = (1 + Config.MapSpacing) * (i % Config.MapSize),
-                    y = -(1 + Config.MapSpacing) * (i / Config.MapSize),
+                    x = step * (i % size),
+                    y = -step * (i / size),
                     z = 0,
                 };
                 
                 var mole = _moleFactory.Create(position, Quaternion.identity);
+                mole.Escaped += OnMoleEscaped;
                 
                 _map.Add(mole);
             }
 
-            _shuffleIndices = Enumerable.Range(0, _map.Count).ToArray();
-            
-            UpdateMap();
+            _isRunning = true;
+            SpawnMole();
         }
-        
+
         public Mole Get(int index)
         {
             if (index < 0 || index >= _map.Count)
                 return null;
-            
+
             return _map[index];
         }
 
         public void Tick()
         {
-            _timer += Time.deltaTime;
-            
-            if (_timer < Config.MoleSpawnRate)
+            if (!_isRunning)
                 return;
-            
-            UpdateMap();
-            
-            _timer = 0;
+
+            _timer += Time.deltaTime;
+
+            if (_timer < _level.MoleSpawnRate)
+                return;
+
+            _timer -= _level.MoleSpawnRate;
+            SpawnMole();
         }
 
-        
-        private void UpdateMap()
+        public void Stop()
         {
-            var moleCount = Math.Min(Config.MaxMoles, _map.Count);
-            var shuffleBound = _map.Count;
-            
-            for (var i = 0; i < moleCount; i++)
+            _isRunning = false;
+
+            foreach (var mole in _map)
+                mole.Hide();
+        }
+
+        private void SpawnMole()
+        {
+            _freeCells.Clear();
+
+            foreach (var mole in _map)
             {
-                var containsMole = Random.Range(0, shuffleBound);
-                
-                shuffleBound--;
-                (_shuffleIndices[containsMole], _shuffleIndices[shuffleBound]) = (_shuffleIndices[shuffleBound], _shuffleIndices[containsMole]);
+                if (!mole.IsActive)
+                    _freeCells.Add(mole);
             }
 
-            var count = 0;
-            
-            for (var i = 0; i < shuffleBound; i++)
-            {
-                if (_map[_shuffleIndices[i]].IsActive)
-                {
-                    count++;
-                }
-            }
-            
-            MolesEscaped?.Invoke(count);
-            
-            for (var i = 0; i < _map.Count; i++)
-            {
-                _map[_shuffleIndices[i]].SetActive(i >= shuffleBound);
-            }
+            if (_freeCells.Count == 0 || _map.Count - _freeCells.Count >= Config.MaxMoles)
+                return;
+
+            var index = Random.Range(0, _freeCells.Count);
+            _freeCells[index].Show(_level.MoleLifetime);
         }
-        
+
+        private void OnMoleEscaped() => MoleEscaped?.Invoke();
+
         public void Dispose()
         {
-            MolesEscaped = null;
+            foreach (var mole in _map)
+                mole.Escaped -= OnMoleEscaped;
         }
     }
 }

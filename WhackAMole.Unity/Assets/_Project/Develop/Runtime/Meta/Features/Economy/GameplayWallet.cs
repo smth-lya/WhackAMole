@@ -7,7 +7,23 @@ namespace _Project.Develop.Runtime.Meta.Features.Economy
     {
         private readonly Dictionary<CurrencyId, int> _amounts = new();
 
-        public GameplayWallet()
+        private readonly WalletService _playerWallet;
+
+        public GameplayWallet(WalletService playerWallet)
+        {
+            _playerWallet = playerWallet;
+            Clear();
+        }
+
+        public void TransferToPlayer()
+        {
+            foreach (var amount in _amounts)
+                _playerWallet.Add(amount.Key, amount.Value);
+
+            Clear();
+        }
+
+        public void Clear()
         {
             foreach (CurrencyId currency in Enum.GetValues(typeof(CurrencyId)))
             {

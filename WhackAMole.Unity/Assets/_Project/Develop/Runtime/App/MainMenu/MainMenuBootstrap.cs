@@ -18,7 +18,13 @@ namespace _Project.Develop.Runtime.App.MainMenu
         
         public void Start()
         {
-            Debug.Log($"Главное меню запущено. Текущий уровень {_playerProgress.CurrentLevel}. Золота {_wallet.Get(CurrencyId.Gold)}");
+            Debug.Log($"Главное меню. Золото: {_wallet.Get(CurrencyId.Gold)}");
+
+            for (var level = 1; level <= _playerProgress.LevelCount; level++)
+            {
+                var status = _playerProgress.IsLevelOpen(level) ? "открыт" : "закрыт";
+                Debug.Log($"Уровень {level} ({status})");
+            }
         }
     }
 }

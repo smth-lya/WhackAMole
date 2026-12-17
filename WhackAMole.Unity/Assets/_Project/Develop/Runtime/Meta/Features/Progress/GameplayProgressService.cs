@@ -1,7 +1,9 @@
 using System;
+using _Project.Develop.Runtime.App.Gameplay;
+using _Project.Develop.Runtime.Gameplay.Features.Health;
 using _Project.Develop.Runtime.Gameplay.Features.Hit;
 using _Project.Develop.Runtime.Gameplay.Features.Map;
-using _Project.Develop.Runtime.Infrastructure.ConfigsService;
+using _Project.Develop.Runtime.Meta.Features.Economy;
 using UnityEngine;
 using VContainer.Unity;
 
@@ -9,83 +11,85 @@ namespace _Project.Develop.Runtime.Meta.Features.Progress
 {
     public sealed class GameplayProgressService : IInitializable, IDisposable
     {
-        private readonly ConfigsProviderService _configsProvider;
-        private readonly PlayerProgressService _playerProgress;
+        private readonly LevelConfig _config;
         
+        private readonly PlayerProgressService _playerProgress;
+        private readonly PlayerHealthService _health;
+        private readonly GameplayWallet _wallet;
         private readonly HitService _hitService;
         private readonly MapService _mapService;
-        
-        private GameplayProgressConfig _config;
 
         private int _moleHits;
-        
+
         public GameplayProgressService(
-            ConfigsProviderService configsProvider,
+            GameplayArgs args,
+            LevelConfig config,
             PlayerProgressService playerProgress,
-            HitService hitService, 
+            PlayerHealthService health,
+            GameplayWallet wallet,
+            HitService hitService,
             MapService mapService)
         {
-            _hitService = hitService;
-            _configsProvider = configsProvider;
+            CurrentLevel = args.Level;
+            _config = config;
             _playerProgress = playerProgress;
+            _health = health;
+            _wallet = wallet;
+            _hitService = hitService;
             _mapService = mapService;
         }
 
-        public int CurrentLevel { get; private set; } = 1;
-        
-        public int Health { get; private set; }
-        
-        private GameplayProgressConfig Config
-        {
-            get
-            {
-                if (_config == null)
-                    _config = _configsProvider.GetConfig<GameplayProgressConfig>();
-                
-                return _config;
-            }
-        }
-        
+        public int CurrentLevel { get; }
+        public bool IsWon => _moleHits >= _config.HitsToWin;
+        public bool IsLost => _health.Health <= 0;
+        public bool IsFinished => IsWon || IsLost;
+
         public void Initialize()
         {
             _hitService.MoleHit += OnMoleHit;
-            _mapService.MolesEscaped += OnMolesEscaped;
+            _mapService.MoleEscaped += OnMoleEscaped;
         }
 
-        private void OnMolesEscaped(int count)
+        private void OnMoleEscaped()
         {
-            if (count <= 0)
+            if (IsFinished)
                 return;
-            
-            Health = Math.Min(0, Health - count);
 
-            if (Health == 0)
-            {
-                Debug.Log("Проиграли!");
-            }
+            _health.TakeDamage(_config.DamagePerEscapedMole);
+            Debug.Log($"Крот спрятался. Осталось жизней: {_health.Health}");
+
+            if (!IsLost)
+                return;
+
+            _mapService.Stop();
+            _wallet.Clear();
+            Debug.Log("Поражение. Space - повтор, Esc - меню.");
         }
 
         private void OnMoleHit()
         {
+            if (IsFinished)
+                return;
+
             _moleHits++;
+            _wallet.Add(CurrencyId.Gold, _config.RewardForMole);
 
-            if (_moleHits >= Config.HitsToWin)
-            {
-                _playerProgress.CompleteLevel(CurrentLevel);
-                CompleteLevel(CurrentLevel);
-            }
-        }
-        
-        private void CompleteLevel(int completedLevel)
-        {
-            Debug.Log($"Level {completedLevel} has been completed.");
-        }
+            var gold = _wallet.Get(CurrencyId.Gold);
+            Debug.Log($"Попадания: {_moleHits}/{_config.HitsToWin}. Золото в забеге: {gold}");
 
+            if (!IsWon)
+                return;
+
+            _mapService.Stop();
+            _wallet.TransferToPlayer();
+            _playerProgress.CompleteLevel(CurrentLevel);
+            Debug.Log($"Уровень {CurrentLevel} пройден. Получено золота: {gold}. Space - меню.");
+        }
 
         public void Dispose()
         {
             _hitService.MoleHit -= OnMoleHit;
-            _mapService.MolesEscaped -= OnMolesEscaped;
+            _mapService.MoleEscaped -= OnMoleEscaped;
         }
     }
 }
