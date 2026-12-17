@@ -1,3 +1,4 @@
+using _Project.Develop.Runtime.App.Gameplay;
 using _Project.Develop.Runtime.App.Navigation;
 using _Project.Develop.Runtime.Meta.Features.Economy;
 using _Project.Develop.Runtime.Meta.Features.Progress;
@@ -30,25 +31,6 @@ namespace _Project.Develop.Runtime.App.MainMenu
             if (keyboard == null)
                 return;
             
-            if (keyboard.spaceKey.wasPressedThisFrame)
-                _gameNavigation.OpenGameplay();
-            
-            if (keyboard.gKey.wasPressedThisFrame)
-            {
-                _wallet.Add(CurrencyId.Gold, DebugIncome);
-                
-                Debug.Log($"Золото: {_wallet.Get(CurrencyId.Gold)}");
-            }
-
-            if (keyboard.hKey.wasPressedThisFrame)
-            {
-                var isSpent = _wallet.TrySpend(CurrencyId.Gold, DebugPrice);
-                
-                Debug.Log(isSpent
-                    ? $"Потрачено {DebugPrice}, осталось {_wallet.Get(CurrencyId.Gold)}"
-                    : $"Не хватает золота: {_wallet.Get(CurrencyId.Gold)}");
-            }
-            
             var levelNumber = SelectLevel(keyboard);
 
             if (levelNumber is { } value)
@@ -61,7 +43,10 @@ namespace _Project.Develop.Runtime.App.MainMenu
                     return;
                 }
                 
-                _gameNavigation.OpenGameplay();
+                _gameNavigation.OpenGameplay(new GameplayArgs
+                {
+                    Level = value,
+                });
             }
         }
 

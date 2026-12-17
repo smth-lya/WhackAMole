@@ -7,10 +7,12 @@ namespace _Project.Develop.Runtime.App.Gameplay
     public class GameplayBootstrap : IStartable
     {
         private readonly MapService _map;
+        private readonly GameplayArgs _args;
         
-        public GameplayBootstrap(MapService map)
+        public GameplayBootstrap(MapService map, GameplayArgs args)
         {
             _map = map;
+            _args = args;
         }
         
         public void Start()
@@ -19,7 +21,7 @@ namespace _Project.Develop.Runtime.App.Gameplay
             
             _map.Load();
             
-            Debug.Log("Уровень запущен");
+            Debug.Log($"Уровень {_args.Level} запущен");
         }
 
         private void SetupGameplay()

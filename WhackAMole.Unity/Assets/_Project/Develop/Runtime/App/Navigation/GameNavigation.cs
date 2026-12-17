@@ -1,3 +1,4 @@
+using _Project.Develop.Runtime.App.Gameplay;
 using _Project.Develop.Runtime.Infrastructure.ConfigsService;
 using _Project.Develop.Runtime.Infrastructure.SceneManagement;
 
@@ -29,6 +30,6 @@ namespace _Project.Develop.Runtime.App.Navigation
 
         public void OpenMainMenu() => _sceneLoader.Load(Config.MainMenuSceneKey);
         
-        public void OpenGameplay() => _sceneLoader.Load(Config.GameplaySceneKey);
+        public void OpenGameplay(GameplayArgs args) => _sceneLoader.Load(Config.GameplaySceneKey, args);
     }
 }

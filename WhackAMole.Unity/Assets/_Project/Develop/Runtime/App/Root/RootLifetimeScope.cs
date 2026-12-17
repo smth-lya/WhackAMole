@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using _Project.Develop.Runtime.App.Navigation;
+using _Project.Develop.Runtime.Gameplay.Features.Hit;
 using _Project.Develop.Runtime.Gameplay.Features.Map;
 using _Project.Develop.Runtime.Infrastructure.ApplicationStatus;
 using _Project.Develop.Runtime.Infrastructure.ConfigsService;
@@ -57,7 +58,8 @@ namespace _Project.Develop.Runtime.App.Root
                 .WithParameter<IReadOnlyDictionary<Type, string>>(new Dictionary<Type, string>
                 {
                     [typeof(GameNavigationConfig)] = "Configs/GameNavigationConfig",
-                    [typeof(MapConfig)] = "Configs/MapConfig",
+                    [typeof(GameplayProgressConfig)] = "Configs/GameplayProgressConfig",
+                    [typeof(PlayerProgressConfig)] = "Configs/PlayerProgressConfig",
                 });
         }
     }

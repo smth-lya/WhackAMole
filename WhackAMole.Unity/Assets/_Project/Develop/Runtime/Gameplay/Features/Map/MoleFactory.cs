@@ -1,4 +1,5 @@
 using _Project.Develop.Runtime.Infrastructure.ConfigsService;
+using _Project.Develop.Runtime.Meta.Features.Progress;
 using UnityEngine;
 
 namespace _Project.Develop.Runtime.Gameplay.Features.Map
@@ -7,24 +8,24 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Map
     {
         private readonly ConfigsProviderService _configsProvider;
         
-        private MapConfig _mapConfig;
+        private GameplayProgressConfig _mapConfig;
         
         public MoleFactory(ConfigsProviderService configsProvider)
         {
             _configsProvider = configsProvider;
         }
 
-        private MapConfig MapConfig
+        private GameplayProgressConfig Config
         {
             get
             {
                 if (_mapConfig == null)
-                    _mapConfig = _configsProvider.GetConfig<MapConfig>();
+                    _mapConfig = _configsProvider.GetConfig<GameplayProgressConfig>();
                 
                 return _mapConfig;
             }
         }
         
-        public Mole Create(Vector3 position, Quaternion rotation) => Object.Instantiate(MapConfig.MolePrefab, position, rotation);
+        public Mole Create(Vector3 position, Quaternion rotation) => Object.Instantiate(Config.MolePrefab, position, rotation);
     }
 }

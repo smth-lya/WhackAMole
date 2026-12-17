@@ -16,4 +16,5 @@ MonoBehaviour:
   <MapSize>k__BackingField: 3
   <MoleCount>k__BackingField: 3
   <SpawnRate>k__BackingField: 5
-  <MolePrefab>k__BackingField: {fileID: 8204780512897036643, guid: d157e6e88468688439d984ad5b659cb5, type: 3}
+  <MolePrefab>k__BackingField: {fileID: 8277348486406201636, guid: d157e6e88468688439d984ad5b659cb5, type: 3}
+  <MolePlaceholder>k__BackingField: {fileID: 0}

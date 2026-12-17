@@ -4,41 +4,41 @@ using System.Collections.Generic;
 using System.Linq;
 using _Project.Develop.Runtime.Gameplay.Features.Health;
 using _Project.Develop.Runtime.Infrastructure.ConfigsService;
+using _Project.Develop.Runtime.Meta.Features.Progress;
 using UnityEngine;
 using VContainer.Unity;
 using Random = UnityEngine.Random;
 
 namespace _Project.Develop.Runtime.Gameplay.Features.Map
 {
-    public sealed class MapService : ITickable
+    public sealed class MapService : ITickable, IDisposable
     {
         private readonly List<Mole> _map = new();
 
+        private readonly ConfigsProviderService _configsProvider;
+        private readonly MoleFactory _moleFactory;
+        
+        private GameplayProgressConfig _config;
+        
         private float _timer;
         private int[] _shuffleIndices;
-
-        private readonly PlayerHealthService _playerHealthService;
         
-        private readonly MoleFactory _moleFactory;
-        private readonly ConfigsProviderService _configsProvider;
-
-        private MapConfig _mapConfig;
+        public event Action<int> MolesEscaped;
         
-        public MapService(PlayerHealthService playerHealthService, MoleFactory moleFactory, ConfigsProviderService configsProvider)
+        public MapService(MoleFactory moleFactory, ConfigsProviderService configsProvider)
         {
-            _playerHealthService = playerHealthService;
             _moleFactory = moleFactory;
             _configsProvider = configsProvider;
         }
         
-        private MapConfig Config
+        private GameplayProgressConfig Config
         {
             get
             {
-                if (_mapConfig == null)
-                    _mapConfig = _configsProvider.GetConfig<MapConfig>();
+                if (_config == null)
+                    _config = _configsProvider.GetConfig<GameplayProgressConfig>();
                 
-                return _mapConfig;
+                return _config;
             }
         }
         
@@ -50,8 +50,8 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Map
             {
                 var position = new Vector3()
                 {
-                    x = (1 + Config.Spacing) * (i % Config.MapSize),
-                    y = -(1 + Config.Spacing) * (i / Config.MapSize),
+                    x = (1 + Config.MapSpacing) * (i % Config.MapSize),
+                    y = -(1 + Config.MapSpacing) * (i / Config.MapSize),
                     z = 0,
                 };
                 
@@ -77,7 +77,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Map
         {
             _timer += Time.deltaTime;
             
-            if (_timer < Config.SpawnRate)
+            if (_timer < Config.MoleSpawnRate)
                 return;
             
             UpdateMap();
@@ -88,7 +88,7 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Map
         
         private void UpdateMap()
         {
-            var moleCount = Math.Min(Config.MoleCount, _map.Count);
+            var moleCount = Math.Min(Config.MaxMoles, _map.Count);
             var shuffleBound = _map.Count;
             
             for (var i = 0; i < moleCount; i++)
@@ -99,10 +99,27 @@ namespace _Project.Develop.Runtime.Gameplay.Features.Map
                 (_shuffleIndices[containsMole], _shuffleIndices[shuffleBound]) = (_shuffleIndices[shuffleBound], _shuffleIndices[containsMole]);
             }
 
+            var count = 0;
+            
+            for (var i = 0; i < shuffleBound; i++)
+            {
+                if (_map[_shuffleIndices[i]].IsActive)
+                {
+                    count++;
+                }
+            }
+            
+            MolesEscaped?.Invoke(count);
+            
             for (var i = 0; i < _map.Count; i++)
             {
                 _map[_shuffleIndices[i]].SetActive(i >= shuffleBound);
             }
+        }
+        
+        public void Dispose()
+        {
+            MolesEscaped = null;
         }
     }
 }
